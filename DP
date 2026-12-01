@@ -1,0 +1,575 @@
+====What is Dynamic Programming (DP)?====
+Dynamic Programming (DP) is an algorithmic technique used to solve complex problems by breaking them into smaller, simpler subproblems and storing their results so that the same calculations do not have to be performed repeatedly.
+
+The main idea behind Dynamic Programming is "Solve once, store the result, and reuse it whenever needed."
+Instead of solving the same subproblem multiple times, DP saves the previously calculated answers and uses them whenever required. This reduces unnecessary computations and improves the efficiency of an algorithm.
+
+Overlapping Subproblems:-
+Overlapping Subproblems is one of the important properties of Dynamic Programming.
+A problem is said to have overlapping subproblems when the same smaller problems occur repeatedly while solving a larger problem.
+Simply, if we are solving the same subproblem again and again, it is called an overlapping subproblem.
+
+Example: Fibonacci Series
+The Fibonacci series is a sequence in which each number is the sum of the two preceding numbers.
+0, 1, 1, 2, 3, 5, 8, 13, 21 ...
+The Fibonacci sequence follows this formula:
+F(n) = F(n-1) + F(n-2)
+Consider calculating F(5),
+F(5) = F(4) + F(3)
+To calculate F(4):
+F(4) = F(3) + F(2)
+
+
+Here, we can observe that F(3) is calculated more than once.
+Similarly, other Fibonacci values are also repeated during the recursive calculations.
+
+====How does DP solve this problem?=====
+DP stores the result of each subproblem after calculating it for the first time.
+Whenever the same subproblem occurs again, DP uses the stored result instead of calculating it again.
+This avoids unnecessary computations and saves time.
+
+Optimal Substructure:-
+Optimal Substructure is another important property of Dynamic Programming.
+A problem is said to have optimal substructure if its overall optimal solution can be obtained by combining the optimal solutions of its smaller subproblems.
+Simply, the best solution to a bigger problem can be constructed using the best solutions to its smaller problems.
+
+Example: Shortest Path Problem
+Consider finding the shortest path from City A to City D
+There are three possible paths:
+A → B → D
+A → C → D
+A → B → C → D
+We need to find the shortest path from A to D.
+First, consider finding the shortest path from A to C. There are two possible paths:
+A → C = 6 km
+A → B → C = 2 + 3 = 5 km
+We compare both paths and choose A → B → C, as it has the minimum distance of 5 km.
+Now, to reach D from A through C, we add the distance from C to D (2 km).
+Therefore, the shortest path through C is 5 + 2 = 7 km.
+We also compare it with the other possible paths to D:
+A → B → D = 2 + 8 = 10 km
+A → C → D = 6 + 2 = 8 km
+Among all the possible paths, we choose A → B → C → D, as it has the minimum distance of 7 km.
+  
+Identifying Dynamic Programming Problems:-
+Identifying whether a problem can be solved using Dynamic Programming is an important step before designing an algorithm.
+Not every problem requires DP. We should look for certain characteristics that indicate whether Dynamic Programming is suitable.
+The following steps help identify DP problems:
+
+1. Check for Overlapping Subproblems
+Check whether the same smaller problems are being solved repeatedly.
+If the same calculations occur multiple times, DP can avoid this repetition by storing their results.
+  
+2. Check for Optimal Substructure
+Check whether the solution to a bigger problem can be constructed using solutions to smaller problems.
+If the optimal solutions of smaller problems help produce the optimal solution of the bigger problem, it indicates optimal substructure.
+
+Memoization in Dynamic Programming:-
+Memoization is a technique used in Dynamic Programming to store the result of a subproblem after solving it for the first time. Whenever the same subproblem occurs again, we reuse the stored result instead of computing it again.
+Memoization follows the Top-Down Approach, which starts with the original problem and recursively breaks it into smaller subproblems.
+
+Top-Down Approach
+The Top-Down Approach starts by solving the main problem. It breaks the problem into smaller subproblems using recursion until it reaches the simplest cases.
+
+->Start with the original problem.
+->Break it into smaller subproblems using recursion.
+->Solve the subproblems.
+->Store their results to avoid repeated calculations.
+  
+Recursion:-
+Recursion is a technique in which a function calls itself to solve smaller versions of the same problem.
+
+Example:-
+Fibonacci sequence is defined as: F(N) = F(N-1) + F(N-2),
+The first two Fibonacci numbers are: F(0) = 0, F(1)=1
+To calculate F(5), the function calls itself to calculate F(4) and F(3), and continues until it reaches the base cases.
+
+Components of Dynamic Programming
+Every Dynamic Programming problem consists of three main components:
+->DP State: Represents a subproblem whose answer needs to be calculated and stored.
+->Transition: Defines how the current state is calculated using previously solved smaller states.
+->Base Case: Defines the smallest subproblems whose answers are known directly, stopping the recursion.
+
+Example
+For Fibonacci Series F(N) = F(N-1) + F(N-2),
+State: dp[N] represents the nth Fibonacci number. 
+Transition: dp[N] = dp[N-1] + dp[N-2] 
+Base Cases: dp[0] = 0, dp[1] = 1
+These three components help us break a problem into smaller subproblems and solve it efficiently using Dynamic Programming.
+
+Question: Fibonacci Number
+Given an integer N, find the Nth Fibonacci number.
+Fibonacci Number is defined as the sum of its two previous numbers.
+F(N) = F(N-1) + F(N-2), 
+F{0) = 0, F(1) = 1
+Recursive Approach
+Return N for the base cases N = 0 and N = 1. Otherwise, recursively calculate the sum of the previous two Fibonacci numbers.
+
+Code:-
+class BeingZero {
+    public int fibonacci(int N) {
+        if (N <= 1)
+            return N;
+
+        return fibonacci(N - 1) + fibonacci(N - 2);
+    }
+}
+Time Complexity: O(2N), Repeatedly calculates the same subproblems.
+Space Complexity: O(N), Recursion stack.
+
+Memoization Approach:-
+Steps:-
+->Create a DP array of size N + 1 and initialize all elements to -1. The value -1 indicates that the result has not been calculated yet.
+->Call the recursive function with N.
+->If N is 0 or 1, return N because these are the base cases.
+->Check whether dp[N] already contains a calculated value. If yes, return it directly.
+->Otherwise, calculate fibonacci(N-1) + fibonacci(N-2) recursively.
+->Store the calculated result in dp[N] and return it.
+Code:-
+class BeingZero {
+    int fibonacci(int N, int[] dp) {
+        if (N <= 1)
+            return N;
+
+        if (dp[N] != -1)
+            return dp[N];
+
+        dp[N] = fibonacci(N - 1, dp) + fibonacci(N - 2, dp);
+        return dp[N];
+    }
+
+    public int solve(int N) {
+        int[] dp = new int[N + 1];
+        Arrays.fill(dp, -1);
+
+        return fibonacci(N, dp);
+    }
+}
+Time Complexity: O(N), Each Fibonacci state is calculated only once.
+Space Complexity: O(N), The DP array stores N+1 values, and the recursion stack requires O(N) space.
+
+Tabulation in Dynamic Programming:-
+Introduction:-
+Tabulation is a technique used in Dynamic Programming to solve problems by building solutions from smaller subproblems to larger ones.
+It follows a Bottom-Up Approach, where we start by solving the smallest subproblems and use their results to calculate the answers to bigger subproblems.
+Instead of using recursion, tabulation uses iteration (loops) to calculate and store the results in a DP table (usually an array).
+
+Key points:
+Follows the bottom-up approach.
+Uses loops instead of recursion.
+Stores previously calculated results in a DP table.
+Each subproblem is generally solved only once.
+Helps avoid the overhead of recursive function calls.
+
+===What is the Bottom-Up Approach?===
+The Bottom-Up Approach is a method of solving a problem where we start by solving the smallest subproblems first and gradually use their results to solve larger subproblems until we reach the original problem.
+Start with the smallest subproblems whose answers are already known.
+Store their results.
+Use these results to calculate the answers to bigger subproblems.
+Continue until the required answer is obtained.
+
+How Does Tabulation Work?
+Let's understand the process using the Fibonacci Numbers problem.
+
+Example: Fibonacci Numbers
+The Fibonacci sequence is a sequence in which every number is the sum of the previous two numbers.
+The sequence starts with:
+
+F(0) = 0
+F(1) = 1
+
+F(n) = F(n-1) + F(n-2), for n >= 2
+For example:
+0, 1, 1, 2, 3, 5, 8, 13, 21, 34, ...
+Our task is to find the Nth Fibonacci number.
+
+Step 1: Create a DP Table
+Create an array dp of size n + 1 to store the Fibonacci numbers.
+Each index represents a subproblem.
+dp[i] stores the ith Fibonacci number.
+
+Step 2: Initialize the Base Cases
+We already know the first two Fibonacci numbers:
+dp[0] = 0
+dp[1] = 1
+These are the starting values used to calculate the remaining numbers.
+
+Step 3: Fill the DP Table
+Start iterating from index 2.
+Calculate each Fibonacci number using the previous two values.
+Store the calculated result in the current index.
+dp[i] = dp[i-1] + dp[i-2]
+Continue until index n is reached.
+
+Step 4: Return the Answer
+After filling the DP table, dp[n] contains the Nth Fibonacci number.
+Example Walkthrough
+Let's find the 5th Fibonacci number.
+
+Input:
+n = 5
+Initially, we create a DP array and initialize the base cases.
+dp[0] = 0
+dp[1] = 1
+Now, calculate the remaining values iteratively.
+
+Iteration	Calculation	Value
+i = 2	dp[1] + dp[0]	1
+i = 3	dp[2] + dp[1]	2
+i = 4	dp[3] + dp[2]	3
+i = 5	dp[4] + dp[3]	5
+Final DP Table:
+
+Index:  0  1  2  3  4  5
+dp[]:   0  1  1  2  3  5
+Therefore:
+
+Output: 5
+The answer is stored at dp[5].
+
+Code:-
+class BeingZero {
+    public long fibonacci(int n) {
+
+        // Create a DP array to store Fibonacci numbers
+        long[] dp = new long[n + 1];
+
+        // Initialize the base cases
+        dp[0] = 0;
+
+        if (n >= 1) {
+            dp[1] = 1;
+        }
+
+        // Fill the DP table using the previous two values
+        for (int i = 2; i <= n; i++) {
+            dp[i] = dp[i - 1] + dp[i - 2];
+        }
+
+        // Return the Nth Fibonacci number
+        return dp[n];
+    }
+}
+Note: These implementations assume a non-negative input and use numeric types with finite ranges where applicable. For large Fibonacci numbers, integer overflow or precision limitations may occur. Python integers support arbitrary precision.
+
+Space Optimization in Tabulation
+In the previous implementation, we used a DP array of size n + 1 to store all Fibonacci numbers.
+But do we really need to store every calculated value?
+Let's observe the recurrence relation again:
+
+dp[i] = dp[i-1] + dp[i-2]
+To calculate the current Fibonacci number, we only need the previous two values.
+We don't need the entire DP array because older values are never used again.
+
+How Can We Optimize It?
+Instead of maintaining a DP array, we can maintain just two variables:
+prev2: Stores the Fibonacci number from two positions back.
+prev1: Stores the previous Fibonacci number.
+
+For every iteration:
+Calculate the current value using prev1 + prev2.
+Update prev2 with the value of prev1.
+Update prev1 with the current value.
+This way, we only maintain the two values required for the next calculation.
+
+Memoization vs Tabulation
+Both memoization and tabulation are techniques used in Dynamic Programming to avoid recalculating the same subproblems. However, they follow different approaches.
+->Feature	Memoization	Tabulation
+->Approach	Top-Down	Bottom-Up
+->Technique	Recursion	Iteration
+->Starting point	Original problem	Smallest subproblems
+->Calculation	Solves required subproblems recursively	Builds solutions iteratively
+->Storage	Cache or DP array	DP table or array
+->Function calls	Uses recursive calls	Does not require recursion
+->Stack usage	Uses recursion stack	No recursion stack required
+Key Difference:-
+Memoization: Starts with the original problem and recursively solves smaller subproblems, storing their results for reuse.
+Tabulation: Starts with the smallest subproblems and iteratively builds the solution until the original problem is solved.
+
+Time and Space Complexity
+For the Fibonacci problem:
+Approach	       Time Complexity	Space Complexity:-
+Tabulation                	O(N)	O(N)
+Space-Optimized Tabulation	O(N)	O(1)
+Explanation-:
+Time Complexity - O(N): We calculate each Fibonacci number from 2 to N exactly once.
+Space Complexity - O(N): The tabulation approach stores N + 1 values in the DP array.
+
+Optimized Space Complexity - O(1): We only maintain two previous values and one temporary variable, regardless of N.
+  ==============problems============================
+ ->->->->-> Nth Fibonacci Number->->->->
+Description
+Given N, find and print Nth Fibonacci Number.
+
+Given Fibonacci series having (0th, 1st, 2nd and so on Fibonacci numbers) are:
+
+0, 1, 1, 2, 3, 5, 8, ...
+
+Since the answer can be very large, print the answer MOD 1000000007 (10^9 + 7).
+
+Note: You only need to complete the function given in the editor, don't write the full code from scratch.
+Prohibited Keywords
+No prohibited keywords for this problem.
+Input Format
+The first line contains an integer T, representing the number of test cases.
+
+The next T lines each contain an integer N.
+Output Format
+For each test case, print Nth Fibonacci number on a new line.
+Constraints
+1 ≤ T ≤ 100
+
+0 ≤ N ≤ 10^5
+Example
+Input 1:
+3
+5
+7
+10
+
+
+Output 1:
+5
+13
+55
+
+
+Explanation 1
+Self Explanatory.
+code:-
+  static final long MOD = 1000000007;
+
+static long fibonacci(int N) {
+
+    long[] dp = new long[N + 1];
+
+    // Base cases
+    dp[0] = 0;
+
+    if (N >= 1) {
+        dp[1] = 1;
+    }
+
+    // DP recurrence
+    for (int i = 2; i <= N; i++) {
+
+        dp[i] = (dp[i - 1] + dp[i - 2]) % MOD;
+
+    }
+
+    return dp[N];
+}
+
+  ->->->->1. Nth Term of Recurrence – I->->->-->->->
+Description
+Given an integer N, find the Nth term of the following recurrence relation:
+
+f(N) = 2 * f(N-1) + 4 * f(N-2)
+
+The initial values are:
+- f(0) = 5
+- f(1) = 3
+Since the result can be very large, return the answer modulo 10^9 + 7.
+
+Note: You only need to complete the function given in the editor, don't write the full code from scratch.
+Prohibited Keywords
+No prohibited keywords for this problem.
+Input Format
+The first line contains an integer T, representing the number of test cases.
+
+The next T lines each contain an integer N.
+Output Format
+For each test case, print the Nth term modulo 10^9 + 7.
+Constraints
+1 ≤ T ≤ 200
+
+0 ≤ N ≤ 10^5
+Example
+Input 1:
+3
+2
+5
+1
+
+
+Output 1:
+26
+720
+3
+
+
+Explanation 1
+Test Case 1: N = 2
+
+f(2) = 2 * f(1) + 4 * f(0)
+
+f(2) = 2 * 3 + 4 * 5
+
+f(2) = 6 + 20 = 26
+  static final long MOD = 1000000007;
+
+static long fibonacci(int N) {
+
+    long[] dp = new long[N + 1];
+
+    // Base cases
+    dp[0] = 0;
+
+    if (N >= 1) {
+        dp[1] = 1;
+    }
+
+    // DP recurrence
+    for (int i = 2; i <= N; i++) {
+
+        dp[i] = (dp[i - 1] + dp[i - 2]) % MOD;
+
+    }
+
+    return dp[N];
+}
+
+  ->->->->->->->Nth Term of Recurrence – II->->->->->->
+Description
+You are given an integer N. Your task is to find the value of f(N) using the following recurrence relations:
+- f(N) = f(N-2) + 2 * g(N-1)
+- g(N) = f(N-1) + g(N-2)
+The initial values of the two functions are:
+- f(0) = 1, f(1) = 0
+- g(0) = 0, g(1) = 1
+Output the value of f(N) modulo 10^9 + 7.
+
+Note: You only need to complete the function given in the editor, don't write the full code from scratch.
+Prohibited Keywords
+No prohibited keywords for this problem.
+Input Format
+The first line contains an integer T, representing the number of test cases.
+
+The next T lines each contain an integer N.
+Output Format
+For each test case, output the value of f(N) modulo 10^9 + 7.
+Constraints
+1 ≤ T ≤ 200
+
+0 ≤ N ≤ 10^5
+Example
+Input 1:
+3
+2
+4
+12
+
+
+Output 1:
+3
+11
+2131
+  code:-
+    static final long MOD = 1000000007;
+
+static long solve(int N) {
+
+    long[] f = new long[N + 1];
+    long[] g = new long[N + 1];
+
+    // Base cases
+    f[0] = 1;
+    g[0] = 0;
+
+    if (N >= 1) {
+        f[1] = 0;
+        g[1] = 1;
+    }
+
+    // DP Tabulation
+    for (int i = 2; i <= N; i++) {
+
+        f[i] = (f[i-2] + 2 * g[i-1]) % MOD;
+
+        g[i] = (f[i-1] + g[i-2]) % MOD;
+    }
+
+    return f[N];
+}
+
+->->->->-> solving Recurrsion-1->->->->->
+Description
+You are given two integers R and C, representing the number of rows and columns of a 2D grid.
+
+A function f(i, j) is defined for each cell (i, j) in the grid using the following recurrence relation:
+\[
+f(i,j)=f(i+1,j+1)+i+3j+
+\max(f(i+1,j),f(i,j+1))
+\]
+
+The function follows these base cases:
+- \(f(R-1,j)=0\) for every cell in the last row.
+- \(f(i,C-1)=i\) for every cell in the last column.
+If a cell satisfies both base cases (the bottom-right cell), the first base case, \(f(R-1,j)=0\), takes priority.
+
+Your task is to calculate and print the value of:
+\[
+\boxed{f(0,0)}
+\]
+
+Note: You only need to complete the function given in the editor, don't write the full code from scratch.
+Prohibited Keywords
+No prohibited keywords.
+Input Format
+The first line contains an integer T, representing the number of test cases.
+
+Each of the next T lines contains two space-separated integers R and C, representing the number of rows and columns.
+Output Format
+For each test case, print the value of f(0, 0) on a separate line.
+Constraints
+\[
+1 \leq T \leq 2000
+\]
+
+\[
+1 \leq R,C \leq 40
+\]
+
+Example
+Input
+3
+2 3
+3 5
+1 1
+
+
+Output
+3
+81
+0
+code:-
+
+class BeingZero {
+
+    public long solvingRecurrence(int R, int C) {
+
+        long[][] dp = new long[R][C];
+
+        for (int i = R - 1; i >= 0; i--) {
+
+            for (int j = C - 1; j >= 0; j--) {
+
+                if (i == R - 1) {
+                    dp[i][j] = 0;
+                }
+                else if (j == C - 1) {
+                    dp[i][j] = i;
+                }
+                else {
+                    dp[i][j] = dp[i + 1][j + 1]
+                             + i + 3L * j
+                             + Math.max(dp[i + 1][j],
+                                        dp[i][j + 1]);
+                }
+            }
+        }
+
+        return dp[0][0];
+    }
+}
+   
