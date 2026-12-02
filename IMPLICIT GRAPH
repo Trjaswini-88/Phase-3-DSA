@@ -1,0 +1,767 @@
+Implicit Graph Basics:-
+====What is a graph?=====
+A graph is a simple way to show things and how they are connected.
+Nodes are the things. Example: cities, people, game positions.
+Edges are the connections between them. Example: a road between two cities, a friendship between two people.
+Think of a map. Each city is a node, and each road is an edge.
+Edges can have a direction (a one-way road: A → B) or no direction (a two-way road: A — B). They can also have a number on them, like distance or cost.
+
+=====What is an implicit graph?======
+An implicit graph is a graph where we don't store the connections. We just keep a rule that tells us where we can go from the current position.
+Simple idea: Don't draw the whole map. Just know the rule: "From where I am, where can I go next?"
+You find the nodes and edges only when you need them.
+Example: A Maze
+In a maze, you are standing at one cell. You can move up, down, left, or right (if there is no wall).
+You don't need a stored list of all connections. The rule is enough.
+This example shows how we move through a maze when the graph is implicit.
+
+->Start and Goal: We begin at the top-left cell and want to reach the bottom-right cell.
+->Directions: From any cell, we try 4 moves: up, down, left, right.
+->Invalid index: At the start cell, going up or left would take us outside the grid. These moves are invalid, so we skip them.
+->Wall: We can't enter these cells. For example, when we try to move right from the third row, we hit a wall and skip that move.
+
+DFS on Implicit Graphs:-
+=====What is DFS?=====
+DFS (Depth First Search) is a way to explore a graph by going as deep as possible first. When you get stuck, you go back and try another path.
+Think of a maze. You pick one path and keep walking until you hit a dead end. Then you go back to the last place where you had another choice and try that.
+On an implicit graph, we don't have the full map stored. We only have a rule: "from this state, where can I go next?" DFS works well with it because it only needs the current state and its neighbors.
+
+Direction Array:-
+A direction array is a commonly used technique to simplify movement between cells in a grid.
+Instead of writing separate conditions for moving up, down, left, and right, we store the possible row and column changes in two arrays.
+
+For four-directional movement:
+int[] dx = {-1, 1, 0, 0};
+int[] dy = {0, 0, -1, 1};
+For eight-directional movement:
+
+If diagonal movements are also allowed, we can use:
+int[] dx = {-1, -1, -1, 0, 0, 1, 1, 1};
+int[] dy = {-1,  0,  1, -1, 1, -1, 0, 1};
+
+If the current cell is (row, col), the neighbouring cell is calculated as:
+newRow = row + dx[i]
+newCol = col + dy[i]
+We iterate through all four directions to generate the possible neighbouring cells.
+
+Generalized Pseudocode
+The general approach for implementing DFS on an implicit graph is:
+
+Check Validity: Before processing a node, check whether it is within the allowed boundaries and satisfies the problem-specific conditions. Also, ensure it has not been visited already.
+Mark as Visited: Mark the current node as visited to avoid processing it repeatedly.
+Explore Neighbours: Generate all possible neighbouring nodes dynamically based on the given movement rules or conditions.
+Recursive DFS Call: For every valid and unvisited neighbour, recursively call DFS to explore that node.
+Pseudocode
+DFS(row, col):
+    if row or col is out of bounds:
+        return
+    if cell is invalid OR already visited:
+        return
+    Mark (row, col) as visited
+    for each possible direction:
+        newRow = row + dx[i]
+        newCol = col + dy[i]
+        DFS(newRow, newCol)
+Complexity Analysis
+For a grid with R rows and C columns, where each cell has at most 4 neighbours:
+Time Complexity: O(R × C)
+This is because there are at most R × C cells, and each cell has a constant number of possible movements.
+Space Complexity: O(R × C)
+This includes the visited array and the maximum recursion stack space.
+
+BFS on Implicit Graphs:-
+=====What is BFS?=====
+BFS (Breadth First Search) is a way to explore a graph level by level. It visits all the neighbouring nodes at the current level before moving to the next level.
+Think of exploring a maze. Instead of following one path until you reach a dead end, you explore all possible moves from your current position first. Then, you explore the positions reachable from those moves.
+
+Queue and Visited Array
+BFS uses a queue to maintain the order in which states are explored.
+A queue follows the FIFO (First In, First Out) principle. The state added first is processed first.
+We also maintain a visited array or set to keep track of states that have already been explored.
+Queue: Stores the states waiting to be explored.
+Visited Array / Set: Prevents the same state from being added to the queue multiple times.
+For example, in a grid, we can use a 2D visited array to track which cells have already been visited.
+
+Generalized Pseudocode
+The general approach for implementing BFS on an implicit graph is:
+Initialize the Queue: Insert the starting state into the queue.
+Mark as Visited: Mark the starting state as visited to avoid adding it again.
+Process the Queue: Remove the front state from the queue.
+Explore Neighbours: Generate all possible neighbouring states dynamically based on the given movement rules or conditions.
+Check Validity: For every generated neighbour, check whether it is within the allowed boundaries, satisfies the problem-specific conditions, and has not been visited already.
+Mark and Add to Queue: Mark every valid, unvisited neighbour as visited and insert it into the queue.
+Repeat: Continue until the queue becomes empty or the required destination is found.
+
+Pseudocode
+BFS(start):
+    Create an empty queue
+    Create a visited array
+    Insert start into queue
+    Mark start as visited
+    while queue is not empty:
+        current = Remove the front element from queue
+        for each possible direction:
+            newRow = current.row + dx[i]
+            newCol = current.col + dy[i]
+            if newRow or newCol is out of bounds:
+                continue
+            if cell is invalid OR already visited:
+                continue
+            Mark (newRow, newCol) as visited
+            Insert (newRow, newCol) into queue
+Complexity Analysis
+For a grid with R rows and C columns, where each cell has at most 4 neighbours:
+Time Complexity: O(R × C)
+There are at most R × C cells, and each cell is added to the queue and processed at most once. For every cell, we check a constant number of possible movements.
+Space Complexity: O(R × C)
+This includes the space required for the visited array and the queue. In the worst case, both can store up to R × C cells.
+
+Shortest Path in a Grid:-
+A grid can be treated as a graph where each cell represents a node, and a valid move between two adjacent cells represents an edge.
+
+Consider a grid in which:
+You start at the top-left cell.
+You need to reach the bottom-right cell.
+You can move in four directions: up, down, left, and right.
+Some cells may contain obstacles that cannot be visited.
+The task is to find the minimum number of moves required to reach the destination.
+Since every move has the same cost (1), this is an unweighted shortest path problem. We can solve it efficiently using Breadth-First Search (BFS).
+
+Why BFS?
+BFS explores the grid level by level.
+First, it visits all cells that can be reached in 1 move.
+Next, it visits all cells that can be reached in 2 moves.
+Then, it explores cells that can be reached in 3 moves, and so on.
+This ensures that cells are explored in increasing order of the number of moves required to reach them.
+
+How to Apply BFS on a Grid?
+We use a queue to process cells in the order they are discovered.
+Each queue entry stores:
+Row: Current cell's row index.
+Column: Current cell's column index.
+Distance: Number of moves taken to reach that cell.
+We also maintain a visited array to ensure that each cell is processed only once.
+
+Approach:-
+1. Initialize the queue: Insert the starting cell with a distance of 0.
+2. Mark the starting cell as visited: This prevents BFS from visiting it again.
+3. Process the queue: Remove the front cell from the queue.
+4. Check the destination: If the current cell is the destination, return its distance.
+5. Explore all four directions: Generate the neighboring cells by moving up, down, left, and right.
+6. Validate each neighbor: A neighboring cell is valid if:
+    .It is within the grid boundaries.
+     .It is not an obstacle.
+      .It has not been visited before.
+7. Add valid neighbors: Mark each valid neighbor as visited and insert it into the queue with distance increased by 1.
+8. Repeat: Continue until the destination is reached or the queue becomes empty.
+If the queue becomes empty without reaching the destination, no valid path exists.
+
+Code:-
+import java.util.*;
+import java.io.*;
+
+class BeingZero {
+    public int shortestPath(int[][] grid) {
+        int rows = grid.length;
+        int cols = grid[0].length;
+
+        int[][] visited = new int[rows][cols];
+
+        int[] dr = {-1, 1, 0, 0};
+        int[] dc = {0, 0, -1, 1};
+
+        Queue<int[]> q = new LinkedList<>();
+
+        if (grid[0][0] == 1 || grid[rows-1][cols-1] == 1)
+            return -1;
+
+        q.add(new int[]{0, 0, 0});
+        visited[0][0] = 1;
+
+        while (!q.isEmpty()) {
+            int[] curr = q.poll();
+
+            int r = curr[0];
+            int c = curr[1];
+            int dist = curr[2];
+
+            if (r == rows-1 && c == cols-1)
+                return dist;
+
+            for (int i = 0; i < 4; i++) {
+                int nr = r + dr[i];
+                int nc = c + dc[i];
+
+                if (nr >= 0 && nr < rows &&
+                    nc >= 0 && nc < cols &&
+                    grid[nr][nc] == 0 &&
+                    visited[nr][nc] == 0) {
+
+                    visited[nr][nc] = 1;
+                    q.add(new int[]{nr, nc, dist + 1});
+                }
+            }
+        }
+
+        return -1;
+    }
+}
+Complexity Analysis
+Time Complexity: O(R × C), Each cell is visited at most once, and we check its four neighboring cells.
+Space Complexity: O(R × C), The visited array and BFS queue can store up to R × C cells.
+Where R is the number of rows and C is the number of columns.
+
+=====Questions - Implicit Graphs=====
+Question 1: Minimum Knight Moves (BFS)
+Problem Description
+Given a chessboard of size (8 * 8) , find the minimum number of moves a knight needs to travel from a starting square to a destination square.
+A knight moves in an L-shape: two squares in one direction and one square perpendicular to it. A move is valid only if the knight stays within the chessboard.
+How We Identified BFS
+Property
+Explanation
+Unweighted Graph
+Every valid knight move has the same cost of one move.
+Level-by-Level Exploration
+BFS explores all positions reachable in one move, then two moves, and so on.
+
+Shortest Path
+The first time BFS reaches the destination, it has found the minimum number of moves.
+
+Example
+Input:
+1
+a1 h8
+Output:
+6
+Explanation:
+Converting Chess Notation into Grid Coordinates:
+We convert chess positions like a1 and h8 into 0-based row and column indices using ASCII subtraction.
+Row: start[0] - 'a' converts letters 'a' to 'h' into indices 0 to 7.
+Column: start[1] - '1' converts digits '1' to '8' into indices 0 to 7.
+
+Input: a1 h8
+Start at a1 with distance 0.
+From a1, the knight can move to b3 or c2. Both are at distance 1.
+BFS continues exploring reachable squares level by level, adding b5, c4, and other positions at the next levels.
+The search continues until h8 is reached at distance 6.
+Therefore, the minimum number of knight moves is 6.
+
+Code :-
+import java.util.*;
+class BeingZero {
+    public static int minKnightMoves(String start, String destination) {
+        // Convert chessboard positions into row and column indices
+        int sr = start.charAt(0) - 'a';
+        int sc = start.charAt(1) - '1';
+        int dr = destination.charAt(0) - 'a';
+        int dc = destination.charAt(1) - '1';
+        // Store all eight possible knight moves
+        int[] dx = {-2, -2, -1, -1, 1, 1, 2, 2};
+        int[] dy = {-1, 1, -2, 2, -2, 2, -1, 1};
+        // Track visited squares
+        boolean[][] visited = new boolean[8][8];
+        // Queue stores row, column, and distance
+        Queue<int[]> queue = new LinkedList<>();
+        // Add the starting square with distance zero
+        queue.offer(new int[]{sr, sc, 0});
+        visited[sr][sc] = true;
+        // Explore squares level by level
+        while (!queue.isEmpty()) {
+            int[] current = queue.poll();
+            int r = current[0];
+            int c = current[1];
+            int distance = current[2];
+            // Return when the destination is reached
+            if (r == dr && c == dc) {
+                return distance;
+            }
+            // Explore all eight knight moves
+            for (int i = 0; i < 8; i++) {
+                int nr = r + dx[i];
+                int nc = c + dy[i];
+                // Check whether the new position is inside the board
+                if (nr >= 0 && nr < 8 &&
+                    nc >= 0 && nc < 8 &&
+                    !visited[nr][nc]) {
+                    // Mark the square before adding it to the queue
+                    visited[nr][nc] = true;
+                    // Add the square with distance increased by one
+                    queue.offer(new int[]{nr, nc, distance + 1});
+                }
+            }
+        }
+        // Destination is always reachable on an 8x8 chessboard
+        return -1;
+    }
+}
+Time Complexity: O(1) - The chessboard always contains only 64 squares, with at most eight moves explored per square.
+Space Complexity: O(1) - The visited array and BFS queue are bounded by the fixed board size.
+
+Question 2: Number of Islands (DFS)
+Problem Description
+Given a matrix containing 1 for land and 0 for water, find the total number of islands.
+Two land cells belong to the same island if they are connected through an edge or a corner. This is called 8-directional connectivity (N-8 neighbourhood).
+How We Identified DFS
+Property
+
+Explanation
+Connected Components
+An island consists of connected land cells.
+Neighbour Exploration
+Each land cell can connect to up to eight neighbouring cells.
+Visited Tracking
+Once a land cell is explored, it must not be counted again.
+
+Example
+Input:
+1
+4 8
+0 1 0 0 1 1 0 1
+1 0 0 0 1 0 1 0
+0 0 1 0 0 1 0 0
+0 1 1 0 1 1 0 1
+Output:
+4
+Explanation:
+Start traversing from the top-left corner. The land at (1,0) forms the first island.
+The land cells at (0,1) and (2,2) are also connected diagonally, so they belong to the same island.
+The land cells around (0,4) and (0,5) form the second island, connected to (1,4) and other neighbouring land cells.
+Continue scanning the remaining cells. Each unvisited land group starts a new island.
+After processing the entire matrix, the total number of islands is 4.
+
+Code:-
+import java.util.*;
+class BeingZero {
+    public static int numIslands(int[][] grid) {
+        int rows = grid.length;
+        int cols = grid[0].length;
+        // Track visited cells
+        boolean[][] visited = new boolean[rows][cols];
+        // Eight possible neighbouring directions
+        int[] dx = {-1, -1, -1, 0, 0, 1, 1, 1};
+        int[] dy = {-1, 0, 1, -1, 1, -1, 0, 1};
+        int islands = 0;
+        // Traverse every cell in the matrix
+        for (int r = 0; r < rows; r++) {
+            for (int c = 0; c < cols; c++) {
+                // Start DFS when an unvisited land cell is found
+                if (grid[r][c] == 1 && !visited[r][c]) {
+                    islands++;
+                    // Use a stack to perform iterative DFS
+                    Stack<int[]> stack = new Stack<>();
+                    // Mark the starting cell and add it to the stack
+                    visited[r][c] = true;
+                    stack.push(new int[]{r, c});
+                    // Explore all connected land cells
+                    while (!stack.isEmpty()) {
+                        int[] current = stack.pop();
+                        int x = current[0];
+                        int y = current[1];
+                        // Check all eight neighbouring cells
+                        for (int d = 0; d < 8; d++) {
+                            int nx = x + dx[d];
+                            int ny = y + dy[d];
+                            // Check boundaries, land, and visited status
+                            if (nx >= 0 && nx < rows &&
+                                ny >= 0 && ny < cols &&
+                                grid[nx][ny] == 1 &&
+                                !visited[nx][ny]) {
+                                // Mark before pushing to avoid duplicates
+                                visited[nx][ny] = true;
+                                // Add the connected land cell to the stack
+                                stack.push(new int[]{nx, ny});
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        // Return the total number of connected islands
+        return islands;
+    }
+}
+Time Complexity: O(R * C) - Every cell is visited at most once, and each cell checks eight neighbours.
+Space Complexity: O(R * C) - The visited matrix and DFS stack may store up to all the cells.
+Questyion 3:-
+Implicit Graph Matrix BFS
+FUNCTION-ONLY
+EASYMEDIUM
+
+Description
+Given a matrix of dimensions r x c and a starting cell (si, sj), print the positions visited by a Breadth-First Search (BFS) starting from the
+given cell.
+From each cell, BFS can move in 8 directions. The directions must be followed in the following order: N, NE, E, SE, S, SW, W, NW.
+Only valid cells within the matrix should be visited.
+Note: You only need to complete the function given in the editor, don't write the full code from scratch
+
+Prohibited Keywords
+No prohibited keywords for this problem.
+
+Input Format
+The first line contains T - The number of testcases.
+Each test case has four space separated integers
+· r - number of rows,
+· c - number of columns,
+. si - start cell row index,
+
+. sj - start cell column index
+
+Output Format
+Print the matrix based on filling order starting with 1 in first cell and then 2 and so on.
+After every test case print blank line of output.
+
+Constraints
+1 <= T <= 10
+1 <= r, c <= 100
+0 <= si < R
+0 <= sj < C
+
+Example
+Input 1
+2
+4400
+3311
+
+output:-
+1 2 5 10
+4 3 6 11
+9 8 7 12
+
+923
+814
+765
+code:-
+class BeingZero {
+v
+
+>
+
+>
+
+V
+
+>
+
+int k=1;
+int[] dx={-1,-1,0,1,1,1,0,-1};
+int[] dy={0,1,1,1,0,-1,-1,-1};
+public int[][] solve(int r, int c, int si, int sj) {
+int ans[][] = new int[r][c];
+k=1;
+Queue<int[]>q=new LinkedList<>();
+q.add(new int[]{si,sj});
+ans[si][sj]=k++;
+while(!q.isEmpty()){
+int[] cur=q.remove();
+int curi=cur[0];
+int curj=cur[1];
+for(int p=0;p<dx.length;p++){
+int ni=curi+dx[p];
+int nj=curj+dy[p];
+if(ni>=0 && ni<r && nj>=0 && nj<c &&ans[ni][nj] == 0){
+q.add(new int[]{ni,nj});
+ans[ni] [nj]=k++;
+
+}
+
+return ans;
+
+
+question 4:-
+Facebook Worm Outbreak
+FUNCTION-ONLY
+
+Description
+
+You are given a 2D matrix grid representing a network of laptops.
+Each cell in the grid contains one of the following values:
+
+. 0 - Represents a firewall that blocks the spread of the worm.
+
+. 1 - Represents a vulnerable laptop that can be infected.
+
+. 3 - Represents the starting position of the worm.
+
+The worm spreads in all eight directions: horizontally, vertically, and diagonally. It can infect only cells containing 1. Cells containing 0
+block the spread of the worm.
+The worm continues spreading until no more vulnerable laptops can be infected.
+Determine the number of vulnerable laptops (cells containing 1) that remain unaffected after the worm finishes spreading.
+Example:
+After the worm completes its spread, 13 vulnerable laptops remain unaffected.
+
+1011311111
+1011111111
+1011000111
+1011010111
+0011000111
+1111111111
+1111113111
+1111100000
+1111101111
+1111101111
+
+Note: You only need to complete the function given in the editor, don't write the full code from scratch
+
+Prohibited Keywords
+
+No prohibited keywords for this problem.
+
+Input Format
+
+The first line contains an integer T, representing the number of test cases.
+For each test case:
+
+. The first line contains two integers R and C, representing the number of rows and columns in the matrix.
+
+. The next R lines each contain C space-separated integers representing the matrix elements. Each element is either 0, 1, or 3.
+
+Output Format
+
+Output total number of unhacked Instagram profiles.
+Constraints
+
+1 <= T <= 100
+1 <= R, C <= 103
+
+Example
+
+Input 1
+
+Output 1
+
+Explanation 1
+2
+55
+1111
+11111
+11111
+11111
+11113
+55
+00000
+01110
+00000
+11111
+11113
+
+TestCase 1:
+3
+Instagram worm at lower right cell will infect all Instagram profiles. So number of non-hacked profiles is 0.
+
+TestCase 2:
+Instagram worm at lower right cell will infect all Instagram profiles except three 1s which are surrounded by 0s on all sides. So number of non-hacked profiles is 3.
+code:-
+import java.util .*;
+import java.io .*;
+
+class BeingZero {
+public int unhackedProfiles(int[][] grid) {
+int r=grid.length;
+int c=grid[0].length;
+int[][] vis=new int[r][c];
+int[] dx={-1,-1,0,1,1,1,0,-1};
+int[] dy={0,1,1,1,0,-1,-1,-1};
+Queue<int[]> q=new LinkedList<>();
+for(int i=0;i<r;i++){
+for(int j=0;j<c;j++){
+if(grid[i][j] == 3){
+q.add(new int[]{i,j});
+vis[i][j]=1;
+
+}
+
+}
+
+while(!q.isEmpty()){
+int[] curr=q.poll();
+int x=curr[0];
+int y=curr[1];
+for(int i=0;i<dx.length;i++){
+int ni=x+dx[i];
+int nj=y+dy[i];
+if(ni>=0 && ni<r &&nj>=0 && nj<c&&grid[ni][nj] == 1 &&vis[ni][nj] == 0){
+vis[ni][nj]=1;
+q.add(new int[]{ni,nj});
+
+}
+
+int ans=0;
+for(int i=0;i<r;i++){
+for(int j=0;j<c;j++){
+if(grid[i][j] == 1&&vis[i][j] == 0){
+ans++;
+
+return ans;
+
+Question 5:-
+Counting Rooms
+FUNCTION-ONLY
+
+Description
+
+You are given a map of a building with N rows and M columns. Each cell represents either a floor (.) or a wall (#).
+You can move between adjacent floor cells in four directions: up, down, left, and right. You cannot move diagonally or pass
+through walls.
+Your task is to count the total number of rooms in the building. A room is a connected region of floor cells that cannot be
+reached from another region without passing through a wall.
+
+Note: You only need to complete the function given in the editor, don't write the full code from scratch
+
+Prohibited Keywords
+
+No prohibited keywords for this problem.
+
+Input Format
+
+The first line contains an integer T, the number of test cases.
+For each test case:
+
+. The first line contains two integers N and M, representing the height and width of the map.
+
+. The next N lines each contain M characters, where . represents a floor cell and # represents a wall.
+
+MEDIUM
+Output Format
+
+For each test case, print a single integer representing the number of rooms
+
+Constraints
+
+1 <= T <= 10
+1 <= N, M <= 1000
+
+Example
+
+Input 1
+1
+5 8
+########
+# .. # ... #
+####.#.#
+# .. # ... #
+########
+
+output:-
+3
+
+code:-
+import java.util .*;
+
+class BeingZero {
+public int solve(char[][] grid){
+int n=grid.length;
+int m=grid[0].length;
+boolean[][] vis=new boolean[n][m];
+int[] dx={-1,1,0,0};
+int[] dy={0,0,-1,1};
+Queue<int[]> q=new LinkedList<>();
+int ans=0;
+for(int i=0;i<n;i++){
+for(int j=0;j<m;j++){
+if(grid[i][j] == '.' && !vis[i][j]){
+ans++;
+q.add(new int[]{i,j});
+vis[i][j]=true;
+while(!q.isEmpty()){
+int[] curr=q.poll();
+int x=curr[0];
+int y=curr[1];
+for(int k=0;k<4;k++){
+int ni=x+dx[k];
+int nj=y+dy[k];
+if(ni>=0 && ni<n && nj>=0 && nj<m && grid[ni] [nj] == ' . ' && !vis [ni] [nj]){
+vis[ni] [nj]=true;
+q.add(new int[]{ni,nj});
+
+}
+return ans;
+
+Question-6:-
+Max Area of Island
+FUNCTION-ONLY
+
+Description
+
+You are given an N*M binary matrix grid, where:
+
+. 1 represents land.
+
+. 0 represents water.
+
+An island is a group of connected land cells (1 s). Two land cells are considered connected if they share an edge, meaning they are
+connected horizontally or vertically. Diagonal cells are not considered connected.
+The area of an island is the total number of land cells (1 s) that belong to that island.
+Your task is to find and return the maximum area among all the islands in the given grid.
+If there is no island in the grid, return 0
+
+Note: You only need to complete the function given in the editor, don't write the full code from scratch
+
+Prohibited Keywords
+
+No prohibited keywords for this problem.
+
+Input Format
+
+The first line contains an integer T, representing the number of test cases.
+
+MEDIUM
+. The tirst line contains two integers N and M, representing the number ot rows and columns.
+
+. The next N lines contain M space-separated integers representing the binary matrix.
+
+Output Format
+
+or each test case, output the single integer on a separate line representing the maximum area of
+an island in the given matrix.
+
+Constraints
+
+I <= T <= 400
+I <= N, M <= 50
+<= matrix[i][j] <= 1
+
+Example
+
+Input 1
+1
+3 3
+
+110
+001
+111
+
+output
+4
+code:-
+import java.util .*;
+import java.io .*;
+
+, class BeingZero {
+public int maxAreaOfIsland(int[][] grid, int N, int M) {
+int maxArea = 0;
+boolean[][] vis=new boolean [N][M];
+int[] dx={-1,1,0,0};
+int[] dy={0,0,-1,1};
+for(int i=0;i<N;i++){
+for(int j=0;j<M;j++){
+if(grid[i][j] == 1 && !vis[i][j]){
+int area=0;
+Stack<int[]> st=new Stack<>();
+vis[i][j]=true;
+st.push(new int[]{i,j});
+while(! st.isEmpty() ) {
+int[] curr=st.pop();
+int x=curr[0];
+int y=curr[1];
+area++;
+for(int d=0;d<4;d++){
+int nx=x+dx[d];
+int nv=v+dv[dl;
+if(nx>=0 && nx<N && ny>=0 && ny<M && grid[nx][ny] == 1 && ! vis[nx][ny]){
+vis [nx] [ny]=true;
+st.push(new int[]{nx,ny});
+
+maxArea=Math .max (maxArea, area);
+
+}
+return maxArea;
